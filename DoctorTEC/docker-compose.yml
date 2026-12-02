@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: doctortec
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD no arquivo .env}
+      POSTGRES_DB: doctortec
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U doctortec -d doctortec"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  backup:
+    build: ./backup
+    image: doctortec-backup:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD no arquivo .env}
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?Configure BACKUP_ENCRYPTION_KEY no arquivo .env}
+    volumes: [dbbackups:/backups]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          dump="/tmp/doctortec-$$(date +%Y%m%d-%H%M%S).dump"
+          delay=86400
+          if pg_dump -h db -U doctortec -d doctortec -Fc -f "$$dump"; then
+            if openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_ENCRYPTION_KEY -in "$$dump" -out "/backups/$$(basename "$$dump").enc"; then
+              rm -f "$$dump"
+              find /backups -type f -mtime +14 -delete
+            else
+              echo "Falha ao criptografar o backup do DoctorTEC" >&2
+              rm -f "$$dump"
+              delay=300
+            fi
+          else
+            echo "Falha ao gerar backup do DoctorTEC" >&2
+            rm -f "$$dump"
+            delay=300
+          fi
+          sleep "$$delay"
+        done
+volumes:
+  pgdata: {}
+  dbbackups: {}

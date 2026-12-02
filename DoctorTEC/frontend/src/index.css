@@ -1,0 +1,12 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+html{font-size:var(--fs,16px)}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.hc{filter:contrast(1.4);background:#000!important;color:#fff!important}
+.hc *{background-color:#000!important;color:#fff!important;border-color:#fff!important}
+.nomotion *{animation:none!important;transition:none!important}
+.btn{@apply rounded-lg bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-dark min-h-[44px]}
+.inp{@apply w-full rounded-lg border border-slate-400 p-3 min-h-[44px]}
+.card{@apply rounded-xl bg-white p-5 shadow border border-slate-200}
+.skip-link{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip-link:focus{left:1rem;top:1rem;width:auto;height:auto;z-index:1000;background:#fff;padding:.75rem}
+@media print{.print\:hidden,.fixed,[data-no-print="true"]{display:none!important}.card{box-shadow:none!important;break-inside:avoid}main{max-width:none!important;padding:0!important}body{background:#fff!important}body.print-card-mode #root *{visibility:hidden!important}body.print-card-mode .print-card-target,body.print-card-mode .print-card-target *{visibility:visible!important}body.print-card-mode .print-card-target{position:absolute!important;left:0;top:0;width:100%;margin:0!important}}
